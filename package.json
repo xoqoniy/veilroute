@@ -1,0 +1,18 @@
+{
+  "name": "veilroute",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fail-closed Nym mixnet privacy RPC gateway and wallet/agent SDK for BNB Chain",
+  "scripts": {
+    "start": "node src/proxy.mjs",
+    "dev": "node src/proxy.mjs",
+    "test": "node --test test/veilroute.test.mjs",
+    "report": "node scripts/generate-routing-report.mjs",
+    "demo:agent": "node scripts/demo-bnb-agent.mjs"
+  },
+  "dependencies": {
+    "ethers": "^6.13.5",
+    "socks-proxy-agent": "^8.0.5"
+  }
+}

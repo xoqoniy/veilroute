@@ -1,0 +1,77 @@
+name: Live Nym Mixnet BNB Benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/generate-routing-report.mjs'
+      - '.github/workflows/nym-live-benchmark.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  live-nym-mixnet-report:
+    name: Real Nym Mixnet IP Echo + BNB Chain Latency Benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Download official nym-socks5-client (v2026.24-kyoto)
+        run: |
+          curl -sSL -o /usr/local/bin/nym-socks5-client \
+            https://github.com/nymtech/nym/releases/download/nym-binaries-v2026.24-kyoto/nym-socks5-client
+          chmod +x /usr/local/bin/nym-socks5-client
+          nym-socks5-client --version
+
+      - name: Discover live Nym Mainnet Network Requester and boot SOCKS5 client
+        run: |
+          NR=$(node -e "
+            (async () => {
+              const res = await fetch('https://validator.nymtech.net/api/v1/nym-nodes/described');
+              const data = await res.json();
+              const list = data.data || [];
+              const good = list.find(x => x?.description?.network_requester?.address && x?.description?.network_requester?.uses_exit_policy === true);
+              if (good) { console.log(good.description.network_requester.address); process.exit(0); }
+              const anyNr = list.find(x => x?.description?.network_requester?.address);
+              if (anyNr) { console.log(anyNr.description.network_requester.address); process.exit(0); }
+              process.exit(1);
+            })().catch(e => { console.error(e); process.exit(1); });
+          ")
+          echo "NYM_NETWORK_REQUESTER=$NR" >> $GITHUB_ENV
+          echo "Selected live Nym Network Requester: $NR"
+          nym-socks5-client init --id veilroute-ci --provider "$NR"
+          nohup nym-socks5-client run --id veilroute-ci > /tmp/nym-socks5.log 2>&1 &
+          for i in $(seq 1 45); do
+            if nc -z 127.0.0.1 1080 2>/dev/null; then
+              echo "nym-socks5-client listening on 127.0.0.1:1080"
+              sleep 5
+              break
+            fi
+            sleep 2
+          done
+          tail -n 30 /tmp/nym-socks5.log || true
+
+      - name: Run live Nym mixnet vs clearnet benchmark and generate ROUTING_REPORT.md
+        env:
+          NYM_SOCKS5_URL: socks5h://127.0.0.1:1080
+          BENCH_ROUNDS: '3'
+        run: |
+          npm run report
+          cat ROUTING_REPORT.md
+
+      - name: Commit verified live Nym routing report
+        run: |
+          git config user.name "Ashurov Safarmurod"
+          git config user.email "sm.ashurov7@gmail.com"
+          git add ROUTING_REPORT.md docs/routing-report.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update live Nym mixnet routing report from real v2026.24 benchmark"
+            git push
+          fi

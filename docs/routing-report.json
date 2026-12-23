@@ -1,0 +1,174 @@
+{
+  "generatedAt": "2026-12-23T17:38:57.250Z",
+  "environment": "local",
+  "proxyUrl": "socks5h://127.0.0.1:1080",
+  "nymBinaryVersion": "nym-binaries-v2026.24-kyoto",
+  "nymNetworkRequester": null,
+  "outboundFlows": [
+    {
+      "flow": "BNB Chain JSON-RPC reads (eth_chainId, eth_blockNumber, eth_getBalance, eth_call)",
+      "target": "BNB Smart Chain / opBNB RPC endpoints",
+      "transport": "mixnet",
+      "dnsResolution": "remote (socks5h inside Nym exit gateway)",
+      "clearnetException": "None (fail-closed: blocked if Nym SOCKS5 is unavailable)"
+    },
+    {
+      "flow": "BNB Chain gas & tx preparation (eth_gasPrice, eth_estimateGas, eth_getTransactionCount)",
+      "target": "BNB Smart Chain / opBNB RPC endpoints",
+      "transport": "mixnet",
+      "dnsResolution": "remote (socks5h inside Nym exit gateway)",
+      "clearnetException": "None (fail-closed)"
+    },
+    {
+      "flow": "Signed BNB Chain transaction broadcast (eth_sendRawTransaction)",
+      "target": "BNB Smart Chain / opBNB RPC endpoints",
+      "transport": "mixnet",
+      "dnsResolution": "remote (socks5h inside Nym exit gateway)",
+      "clearnetException": "None (fail-closed; wallet signing is 100% offline)"
+    },
+    {
+      "flow": "Source IP echo verification (diagnostic report only)",
+      "target": "https://api.ipify.org?format=json",
+      "transport": "mixnet (plus explicit opt-in direct baseline during benchmark)",
+      "dnsResolution": "remote (socks5h)",
+      "clearnetException": "Direct call runs ONLY when running scripts/generate-routing-report.mjs to measure baseline IP for the required comparison."
+    },
+    {
+      "flow": "Local wallet / MetaMask / Foundry -> VeilRoute proxy listener",
+      "target": "127.0.0.1:8547 (loopback only)",
+      "transport": "clearnet (loopback)",
+      "dnsResolution": "none (IPv4 loopback literal)",
+      "clearnetException": "Localhost IPC between user wallet and local VeilRoute proxy; never leaves the host NIC."
+    },
+    {
+      "flow": "VeilRoute -> local nym-socks5-client listener",
+      "target": "127.0.0.1:1080 (loopback only)",
+      "transport": "clearnet (loopback)",
+      "dnsResolution": "none (IPv4 loopback literal)",
+      "clearnetException": "Localhost IPC into the Nym SOCKS5 client, which immediately wraps traffic in Sphinx packets."
+    }
+  ],
+  "ipComparison": {
+    "direct": {
+      "ip": "193.225.34.35",
+      "latencyMs": 294.9,
+      "transport": "clearnet-baseline"
+    },
+    "mixnet": null,
+    "ipChanged": false,
+    "mixnetError": null
+  },
+  "bypassCheck": {
+    "passed": true,
+    "httpStatus": 503,
+    "jsonRpcCode": -32099,
+    "errorCode": "MIXNET_BYPASS_BLOCKED",
+    "clearnetFallbackAttempted": false,
+    "clearnetLeaks": 0,
+    "blockedBypassAttempts": 1
+  },
+  "latencyComparison": [
+    {
+      "label": "BNB Chain Head (eth_blockNumber)",
+      "direct": {
+        "p50Ms": 105.7,
+        "meanMs": 198.3,
+        "samplesMs": [
+          389.6,
+          99.5,
+          105.7
+        ]
+      },
+      "mixnet": null,
+      "overheadMs": null,
+      "sampleData": {
+        "chainId": 56,
+        "blockNumber": 141066127,
+        "latencyMs": 105.7,
+        "transport": "clearnet-baseline"
+      }
+    },
+    {
+      "label": "BNB Balance (eth_getBalance)",
+      "direct": {
+        "p50Ms": 93.8,
+        "meanMs": 100.3,
+        "samplesMs": [
+          64.2,
+          143,
+          93.8
+        ]
+      },
+      "mixnet": null,
+      "overheadMs": null,
+      "sampleData": {
+        "address": "0x8894E0a0c962CB723c1976a4421c95949bE2D4E3",
+        "balanceWei": "915665250000000",
+        "balanceBnb": "0.0009",
+        "latencyMs": 93.8,
+        "transport": "clearnet-baseline"
+      }
+    },
+    {
+      "label": "BEP-20 USDT Balance (eth_call)",
+      "direct": {
+        "p50Ms": 46.7,
+        "meanMs": 64.9,
+        "samplesMs": [
+          46.7,
+          46.5,
+          101.4
+        ]
+      },
+      "mixnet": null,
+      "overheadMs": null,
+      "sampleData": {
+        "tokenAddress": "0x55d398326f99059fF775485246999027B3197955",
+        "holderAddress": "0x8894E0a0c962CB723c1976a4421c95949bE2D4E3",
+        "raw": "25498008341411022256",
+        "formatted": "25.50",
+        "latencyMs": 101.4,
+        "transport": "clearnet-baseline"
+      }
+    },
+    {
+      "label": "PancakeSwap v2 Quote 1 WBNB->USDT (eth_call)",
+      "direct": {
+        "p50Ms": 57.7,
+        "meanMs": 66.3,
+        "samplesMs": [
+          100.7,
+          57.7,
+          40.6
+        ]
+      },
+      "mixnet": null,
+      "overheadMs": null,
+      "sampleData": {
+        "bnbIn": "1",
+        "usdtOut": "449.23",
+        "latencyMs": 40.6,
+        "transport": "clearnet-baseline"
+      }
+    },
+    {
+      "label": "BNB Gas Price (eth_gasPrice)",
+      "direct": {
+        "p50Ms": 97.8,
+        "meanMs": 102.4,
+        "samplesMs": [
+          97.8,
+          115,
+          94.5
+        ]
+      },
+      "mixnet": null,
+      "overheadMs": null,
+      "sampleData": {
+        "gasPriceGwei": "0.050",
+        "latencyMs": 94.5,
+        "transport": "clearnet-baseline"
+      }
+    }
+  ]
+}
