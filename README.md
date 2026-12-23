@@ -6,6 +6,7 @@
 Fail-closed Nym mixnet privacy RPC gateway and wallet/agent SDK for **BNB Smart Chain** (Mainnet 56, Testnet 97) and **opBNB** (204).
 
 - **Live Public App (GitHub Pages):** https://xoqoniy.github.io/veilroute/
+- **Demo Video (1m 44s live walkthrough):** https://youtu.be/tCCaQ_pzKhw
 - **Verified Nym Routing Report:** [ROUTING_REPORT.md](./ROUTING_REPORT.md)
 
 ## What it solves
