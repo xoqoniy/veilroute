@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-23T17:38:57.250Z",
-  "environment": "local",
+  "generatedAt": "2026-12-23T17:43:39.548Z",
+  "environment": "github-actions-ubuntu-nym-v2026.24",
   "proxyUrl": "socks5h://127.0.0.1:1080",
   "nymBinaryVersion": "nym-binaries-v2026.24-kyoto",
-  "nymNetworkRequester": null,
+  "nymNetworkRequester": "6UNiroYwrYaFyqomRfRnPQXeZVvSPPz8bDzZKRXzaGVi.2h9jYWnPrc9KmBQspQFoESiW22ZX9hdTaAMDWHSGESae@9PG6vqoVniK7bWD7esueje9pD3P3iU3Md1T8FAuNQipW",
   "outboundFlows": [
     {
       "flow": "BNB Chain JSON-RPC reads (eth_chainId, eth_blockNumber, eth_getBalance, eth_call)",
@@ -50,12 +50,16 @@
   ],
   "ipComparison": {
     "direct": {
-      "ip": "193.225.34.35",
-      "latencyMs": 294.9,
+      "ip": "20.221.79.231",
+      "latencyMs": 145.6,
       "transport": "clearnet-baseline"
     },
-    "mixnet": null,
-    "ipChanged": false,
+    "mixnet": {
+      "ip": "147.78.1.231",
+      "latencyMs": 2934.3,
+      "transport": "nym-mixnet"
+    },
+    "ipChanged": true,
     "mixnetError": null
   },
   "bypassCheck": {
@@ -71,103 +75,143 @@
     {
       "label": "BNB Chain Head (eth_blockNumber)",
       "direct": {
-        "p50Ms": 105.7,
-        "meanMs": 198.3,
+        "p50Ms": 29.7,
+        "meanMs": 107.5,
         "samplesMs": [
-          389.6,
-          99.5,
-          105.7
+          263.9,
+          28.9,
+          29.7
         ]
       },
-      "mixnet": null,
-      "overheadMs": null,
+      "mixnet": {
+        "p50Ms": 3149.2,
+        "meanMs": 3896.7,
+        "samplesMs": [
+          3149.2,
+          6224.8,
+          2316.2
+        ]
+      },
+      "overheadMs": 3119.5,
       "sampleData": {
         "chainId": 56,
-        "blockNumber": 141066127,
-        "latencyMs": 105.7,
-        "transport": "clearnet-baseline"
+        "blockNumber": 141066663,
+        "latencyMs": 2316.2,
+        "transport": "nym-mixnet"
       }
     },
     {
       "label": "BNB Balance (eth_getBalance)",
       "direct": {
-        "p50Ms": 93.8,
-        "meanMs": 100.3,
+        "p50Ms": 28.7,
+        "meanMs": 28.6,
         "samplesMs": [
-          64.2,
-          143,
-          93.8
+          28.9,
+          28.7,
+          28.2
         ]
       },
-      "mixnet": null,
-      "overheadMs": null,
+      "mixnet": {
+        "p50Ms": 2738.2,
+        "meanMs": 2957.5,
+        "samplesMs": [
+          2738.2,
+          3581.8,
+          2552.5
+        ]
+      },
+      "overheadMs": 2709.5,
       "sampleData": {
         "address": "0x8894E0a0c962CB723c1976a4421c95949bE2D4E3",
         "balanceWei": "915665250000000",
         "balanceBnb": "0.0009",
-        "latencyMs": 93.8,
-        "transport": "clearnet-baseline"
+        "latencyMs": 2552.5,
+        "transport": "nym-mixnet"
       }
     },
     {
       "label": "BEP-20 USDT Balance (eth_call)",
       "direct": {
-        "p50Ms": 46.7,
-        "meanMs": 64.9,
+        "p50Ms": 27.8,
+        "meanMs": 28.1,
         "samplesMs": [
-          46.7,
-          46.5,
-          101.4
+          28.6,
+          27.8,
+          27.8
         ]
       },
-      "mixnet": null,
-      "overheadMs": null,
+      "mixnet": {
+        "p50Ms": 2492.9,
+        "meanMs": 3166.7,
+        "samplesMs": [
+          4713.7,
+          2293.5,
+          2492.9
+        ]
+      },
+      "overheadMs": 2465.1,
       "sampleData": {
         "tokenAddress": "0x55d398326f99059fF775485246999027B3197955",
         "holderAddress": "0x8894E0a0c962CB723c1976a4421c95949bE2D4E3",
         "raw": "25498008341411022256",
         "formatted": "25.50",
-        "latencyMs": 101.4,
-        "transport": "clearnet-baseline"
+        "latencyMs": 2492.9,
+        "transport": "nym-mixnet"
       }
     },
     {
       "label": "PancakeSwap v2 Quote 1 WBNB->USDT (eth_call)",
       "direct": {
-        "p50Ms": 57.7,
-        "meanMs": 66.3,
+        "p50Ms": 28.2,
+        "meanMs": 28.1,
         "samplesMs": [
-          100.7,
-          57.7,
-          40.6
+          28.4,
+          28.2,
+          27.7
         ]
       },
-      "mixnet": null,
-      "overheadMs": null,
+      "mixnet": {
+        "p50Ms": 2270.9,
+        "meanMs": 3447.1,
+        "samplesMs": [
+          2234.6,
+          2270.9,
+          5835.9
+        ]
+      },
+      "overheadMs": 2242.7,
       "sampleData": {
         "bnbIn": "1",
         "usdtOut": "449.23",
-        "latencyMs": 40.6,
-        "transport": "clearnet-baseline"
+        "latencyMs": 5835.9,
+        "transport": "nym-mixnet"
       }
     },
     {
       "label": "BNB Gas Price (eth_gasPrice)",
       "direct": {
-        "p50Ms": 97.8,
-        "meanMs": 102.4,
+        "p50Ms": 28.2,
+        "meanMs": 28.1,
         "samplesMs": [
-          97.8,
-          115,
-          94.5
+          28.3,
+          27.9,
+          28.2
         ]
       },
-      "mixnet": null,
-      "overheadMs": null,
+      "mixnet": {
+        "p50Ms": 4182.3,
+        "meanMs": 4112.7,
+        "samplesMs": [
+          3826.5,
+          4329.3,
+          4182.3
+        ]
+      },
+      "overheadMs": 4154.1,
       "sampleData": {
         "gasPriceGwei": "0.050",
-        "latencyMs": 94.5,
-        "transport": "clearnet-baseline"
+        "latencyMs": 4182.3,
+        "transport": "nym-mixnet"
       }
     }
   ]

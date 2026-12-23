@@ -1,9 +1,9 @@
 # VeilRoute Nym Mixnet Routing Report
 
-Generated: `2026-12-23T17:38:57.250Z`
+Generated: `2026-12-23T17:43:39.548Z`
 Target Chain: **BNB Smart Chain Mainnet (Chain ID 56)**
 Nym SOCKS5 Proxy: `socks5h://127.0.0.1:1080` (remote DNS via `socks5h://`)
-Environment: `local`
+Environment: `github-actions-ubuntu-nym-v2026.24`
 
 ## 1. Complete Outbound Network Flow Inventory
 
@@ -24,10 +24,10 @@ Measured via `https://api.ipify.org?format=json`:
 
 | Transport | Observed Source IP | Latency |
 | --- | --- | ---: |
-| Direct Clearnet Baseline | `193.225.34.35` | 294.9 ms |
-| Nym Mixnet (`socks5h://127.0.0.1:1080`) | *Not active in local offline run; see live CI run* | - |
+| Direct Clearnet Baseline | `20.221.79.231` | 145.6 ms |
+| Nym Mixnet (`socks5h://127.0.0.1:1080`) | `147.78.1.231` | 2934.3 ms |
 
-- **IP Masking Verified:** `false`
+- **IP Masking Verified:** `true`
 
 ## 3. Fail-Closed Bypass Detection & Prevention Check
 
@@ -43,8 +43,8 @@ Test procedure: start `VeilRoute` pointing at a closed/unreachable Nym SOCKS5 po
 
 | BNB Chain Flow | Direct p50 | Direct Mean | Nym Mixnet p50 | Nym Mixnet Mean | Mixnet Overhead |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| BNB Chain Head (eth_blockNumber) | 105.7 ms | 198.3 ms | pending live mixnet | - | - |
-| BNB Balance (eth_getBalance) | 93.8 ms | 100.3 ms | pending live mixnet | - | - |
-| BEP-20 USDT Balance (eth_call) | 46.7 ms | 64.9 ms | pending live mixnet | - | - |
-| PancakeSwap v2 Quote 1 WBNB->USDT (eth_call) | 57.7 ms | 66.3 ms | pending live mixnet | - | - |
-| BNB Gas Price (eth_gasPrice) | 97.8 ms | 102.4 ms | pending live mixnet | - | - |
+| BNB Chain Head (eth_blockNumber) | 29.7 ms | 107.5 ms | 3149.2 ms | 3896.7 ms | +3119.5 ms |
+| BNB Balance (eth_getBalance) | 28.7 ms | 28.6 ms | 2738.2 ms | 2957.5 ms | +2709.5 ms |
+| BEP-20 USDT Balance (eth_call) | 27.8 ms | 28.1 ms | 2492.9 ms | 3166.7 ms | +2465.1 ms |
+| PancakeSwap v2 Quote 1 WBNB->USDT (eth_call) | 28.2 ms | 28.1 ms | 2270.9 ms | 3447.1 ms | +2242.7 ms |
+| BNB Gas Price (eth_gasPrice) | 28.2 ms | 28.1 ms | 4182.3 ms | 4112.7 ms | +4154.1 ms |
