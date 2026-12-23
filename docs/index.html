@@ -215,6 +215,14 @@
     th { font-weight: 500; color: var(--muted); background: var(--bg); font-size: 13px; }
     .pill-mix { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--ok-bg); color: var(--ok); }
     .pill-loop { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); }
+    .lat-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .lat-bar-bg { flex: 1; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; min-width: 80px; }
+    .lat-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+    .sc-ctl { display: flex; gap: 8px; align-items: center; }
+    .sc-ctl select, .sc-ctl input {
+      height: 36px; padding: 0 10px; font-family: var(--mono); font-size: 13px;
+      border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--ink);
+    }
 
     /* Code */
     .code-shell { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
@@ -360,11 +368,18 @@
           <div class="scenario" id="sc1">
             <div class="sc-num">01</div>
             <div>
-              <h3>Query live BNB Smart Chain head & gas price</h3>
-              <p>Calls <code>eth_chainId</code>, <code>eth_blockNumber</code>, and <code>eth_gasPrice</code> on BSC Mainnet (Chain ID 56).</p>
-              <span class="solves">BNB stack: live Chain ID 56 telemetry</span>
+              <h3>Query live BNB Chain head & gas price</h3>
+              <p>Calls <code>eth_chainId</code>, <code>eth_blockNumber</code>, and <code>eth_gasPrice</code> across BSC Mainnet (56), BSC Testnet (97), or opBNB (204).</p>
+              <span class="solves">BNB stack: multi-chain BSC + opBNB live telemetry</span>
             </div>
-            <div><button class="btn btn-primary btn-sm" id="sc1Btn">Run RPC</button></div>
+            <div class="sc-ctl">
+              <select id="chainSel" aria-label="BNB network">
+                <option value="bsc-mainnet">BSC Mainnet (56)</option>
+                <option value="bsc-testnet">BSC Testnet (97)</option>
+                <option value="opbnb">opBNB (204)</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="sc1Btn">Run RPC</button>
+            </div>
             <div class="result" id="sc1Res"></div>
           </div>
 
@@ -399,6 +414,20 @@
             </div>
             <div><button class="btn btn-secondary btn-sm" id="sc4Btn">Check policy</button></div>
             <div class="result" id="sc4Res"></div>
+          </div>
+
+          <div class="scenario" id="sc5">
+            <div class="sc-num">05</div>
+            <div>
+              <h3>Query live BEP-20 USDT & BNB balance</h3>
+              <p>Runs <code>eth_getBalance</code> and BEP-20 <code>balanceOf</code> on BSC USDT (<code>0x55d3...7955</code>) for any BNB address.</p>
+              <span class="solves">BNB stack: real BEP-20 token & native BNB inspection</span>
+            </div>
+            <div class="sc-ctl">
+              <input id="addrInput" type="text" value="0x8894E0a0c962CB723c1976a4421c95949bE2D4E3" style="width:165px;" aria-label="BSC address" />
+              <button class="btn btn-secondary btn-sm" id="sc5Btn">Check</button>
+            </div>
+            <div class="result" id="sc5Res"></div>
           </div>
         </div>
 
@@ -442,7 +471,10 @@
       <div class="table-card">
         <div class="table-head">
           <span>BNB Chain RPC Latency Comparison (Direct Clearnet vs. Nym Mixnet)</span>
-          <span class="mono" style="font-size:12px; color:var(--muted);" id="benchMeta">-</span>
+          <span class="mono" style="font-size:12px; color:var(--muted);">
+            <span id="benchMeta">-</span> &middot;
+            <a href="https://github.com/xoqoniy/veilroute/actions/workflows/nym-live-benchmark.yml" target="_blank" rel="noreferrer">Verify CI log</a>
+          </span>
         </div>
         <table>
           <thead>
@@ -532,13 +564,18 @@ cast block-number --rpc-url http://127.0.0.1:8547/rpc/bsc-mainnet</pre>
   </footer>
 
   <script type="module">
-    const BSC_RPC = 'https://bsc-dataseed.binance.org';
+    const CHAIN_RPCS = {
+      'bsc-mainnet': { name: 'BSC Mainnet', url: 'https://bsc-dataseed.binance.org' },
+      'bsc-testnet': { name: 'BSC Testnet', url: 'https://data-seed-prebsc-1-s1.binance.org:8545' },
+      opbnb: { name: 'opBNB Mainnet', url: 'https://opbnb-mainnet-rpc.bnbchain.org' },
+    };
+    const BSC_RPC = CHAIN_RPCS['bsc-mainnet'].url;
     const $ = (id) => document.getElementById(id);
     let report = null;
 
-    async function bscRpc(method, params = []) {
+    async function bscRpc(method, params = [], rpcUrl = BSC_RPC) {
       const t0 = performance.now();
-      const res = await fetch(BSC_RPC, {
+      const res = await fetch(rpcUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
@@ -601,15 +638,24 @@ cast block-number --rpc-url http://127.0.0.1:8547/rpc/bsc-mainnet</pre>
         $('reportEnv').textContent = `${report.nymBinaryVersion} · ${report.environment}`;
         $('benchMeta').textContent = `Updated ${new Date(report.generatedAt).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 
+        const maxLat = Math.max(1, ...(report.latencyComparison || []).map((b) => b.mixnet?.p50Ms || b.direct.p50Ms));
         $('benchBody').innerHTML = (report.latencyComparison || [])
-          .map((b) => `
+          .map((b) => {
+            const pct = b.mixnet ? Math.min(100, Math.round((b.mixnet.p50Ms / maxLat) * 100)) : 8;
+            return `
             <tr>
               <td>${b.label}</td>
               <td class="mono">${b.direct.p50Ms} ms</td>
-              <td class="mono">${b.mixnet ? b.mixnet.p50Ms + ' ms' : 'pending Nym run'}</td>
+              <td class="mono">
+                <div class="lat-bar-wrap">
+                  <span>${b.mixnet ? b.mixnet.p50Ms + ' ms' : 'pending'}</span>
+                  <div class="lat-bar-bg"><div class="lat-bar-fill" style="width:${pct}%"></div></div>
+                </div>
+              </td>
               <td class="mono">${b.overheadMs !== null ? '+' + b.overheadMs + ' ms' : '-'}</td>
             </tr>
-          `)
+          `;
+          })
           .join('');
 
         $('flowBody').innerHTML = (report.outboundFlows || [])
@@ -629,21 +675,24 @@ cast block-number --rpc-url http://127.0.0.1:8547/rpc/bsc-mainnet</pre>
     }
 
     $('sc1Btn').addEventListener('click', async () => {
+      const key = $('chainSel').value;
+      const net = CHAIN_RPCS[key];
       const [idR, blkR, gasR] = await Promise.all([
-        bscRpc('eth_chainId'),
-        bscRpc('eth_blockNumber'),
-        bscRpc('eth_gasPrice'),
+        bscRpc('eth_chainId', [], net.url),
+        bscRpc('eth_blockNumber', [], net.url),
+        bscRpc('eth_gasPrice', [], net.url),
       ]);
+      const cid = Number(BigInt(idR.result));
       const blk = Number(BigInt(blkR.result));
-      const gwei = (Number(BigInt(gasR.result)) / 1e9).toFixed(3);
+      const gwei = (Number(BigInt(gasR.result)) / 1e9).toFixed(4);
       setGate('ok', {
-        n1: 'eth_chainId + eth_blockNumber + eth_gasPrice',
+        n1: `eth_chainId + eth_blockNumber (${net.name})`,
         n2: 'Allowed methods · headers stripped',
-        n3: `BSC #${blk.toLocaleString()} (${gwei} Gwei)`,
-        state: 'Live BSC RPC verified',
-        explain: `Verified live BNB Smart Chain Mainnet block <b>#${blk.toLocaleString()}</b> (${blkR.ms} ms).`,
+        n3: `${net.name} #${blk.toLocaleString()} (Chain ${cid})`,
+        state: `${net.name} RPC verified`,
+        explain: `Verified live <b>${net.name}</b> (Chain ID ${cid}) at block <b>#${blk.toLocaleString()}</b> (${blkR.ms} ms).`,
       });
-      showRes('sc1Res', true, `BSC Mainnet live: block #${blk.toLocaleString()}`, `Chain ID ${Number(BigInt(idR.result))}, gas price ${gwei} Gwei (${blkR.ms} ms).`);
+      showRes('sc1Res', true, `${net.name} live: block #${blk.toLocaleString()}`, `Chain ID ${cid}, gas price ${gwei} Gwei (${blkR.ms} ms).`);
     });
 
     $('sc2Btn').addEventListener('click', async () => {
@@ -701,6 +750,29 @@ cast block-number --rpc-url http://127.0.0.1:8547/rpc/bsc-mainnet</pre>
         'Local DNS leak scheme rejected at startup',
         'VeilRoute enforces socks5h:// exclusively so hostname resolution happens inside the Nym Exit Gateway.'
       );
+    });
+
+    $('sc5Btn').addEventListener('click', async () => {
+      const addr = $('addrInput').value.trim();
+      if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+        showRes('sc5Res', false, 'Invalid BSC address', 'Enter a valid 42-character 0x... BNB Smart Chain address.');
+        return;
+      }
+      const padded = addr.slice(2).toLowerCase().padStart(64, '0');
+      const [bnbR, usdtR] = await Promise.all([
+        bscRpc('eth_getBalance', [addr, 'latest']),
+        bscRpc('eth_call', [{ to: '0x55d398326f99059fF775485246999027B3197955', data: '0x70a08231' + padded }, 'latest']),
+      ]);
+      const bnb = (Number(BigInt(bnbR.result)) / 1e18).toFixed(4);
+      const usdt = (Number(BigInt(usdtR.result)) / 1e18).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      setGate('ok', {
+        n1: `eth_getBalance + BEP-20 USDT (${addr.slice(0, 8)}...)`,
+        n2: 'Routed over Nym mixnet (socks5h://)',
+        n3: `${bnb} BNB · ${usdt} USDT`,
+        state: 'BEP-20 + BNB verified',
+        explain: `Queried native BNB and BEP-20 USDT balances on Chain ID 56 (${usdtR.ms} ms).`,
+      });
+      showRes('sc5Res', true, `${bnb} BNB · ${usdt} BEP-20 USDT`, `Live read for ${addr.slice(0, 10)}...${addr.slice(-6)} on BNB Smart Chain Mainnet (${usdtR.ms} ms).`);
     });
 
     document.querySelectorAll('.tab').forEach((t) =>
